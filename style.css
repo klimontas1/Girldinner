@@ -1,4 +1,7 @@
 /* girl dinner — styles (phone first)
+   v2 "polished pass": printed order-pad lettering (Barlow Condensed)
+   instead of marker caps, script kept for the italic words only,
+   softer shadows and fainter ruled lines.
    Look: cream paper, one raspberry-red "ink" for everything,
    diner guest checks with ruled lines, hand-lettered caps,
    scribbled notes and little line doodles.
@@ -13,12 +16,13 @@
   --ink-text: #ffffff;
   --lipstick: #d7363c;      /* the one brighter red */
   --pink: #f5d5df;          /* soft pink (offset shadows, selected) */
-  --rule: rgba(163, 34, 63, 0.16);   /* ruled lines on the checks */
+  --highlight: #ffe14a;     /* highlighter yellow, shared with the briefing and Read Before You Sign */
+  --rule: rgba(163, 34, 63, 0.08);   /* ruled lines on the checks */
   --line: rgba(163, 34, 63, 0.35);
 
   --page-bg: var(--bg);
   --radius: 8px;
-  --hand: "Patrick Hand", "Comic Sans MS", "Chalkboard SE", cursive;
+  --hand: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
   --script: "Caveat", "Bradley Hand", "Segoe Print", cursive;
   --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
@@ -34,7 +38,8 @@
     --ink-text: #2a1626;
     --lipstick: #ff7b82;
     --pink: #4d2a40;
-    --rule: rgba(244, 162, 184, 0.13);
+    --highlight: rgba(227, 198, 58, 0.3);
+    --rule: rgba(244, 162, 184, 0.07);
     --line: rgba(244, 162, 184, 0.4);
     --page-bg: linear-gradient(180deg, #3b2137 0%, #2a1626 45%, #24121f 100%);
     color-scheme: dark;
@@ -1011,3 +1016,81 @@ body.typing .float-bar { display: none; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ================================================================
+   Polished pass (v2) — same guest-check idea, calmer finish
+   ================================================================ */
+
+/* printed order-pad lettering */
+h1, h2, .brand, .eyebrow, .btn, .check-bar, .mood-label, .extras-title,
+.group summary, .list-title, .card-title, .times dt, .times dd, .tag,
+.note-list dt, .thanks, .back, .live-count, .card-arrow { font-weight: 600; }
+
+h1 { font-size: 2.6rem; line-height: 0.95; letter-spacing: 0.01em; margin: 24px 0 12px; }
+h1 em, h2 em { font-size: 1.12em; }
+h2 { font-size: 1.55rem; letter-spacing: 0.02em; }
+.node h2 { font-size: 1.5rem; line-height: 1; }
+
+.brand { font-size: 1.05rem; letter-spacing: 0.14em; }
+.check-bar { font-size: 0.8rem; letter-spacing: 0.18em; font-weight: 500; }
+.check-bar span { padding: 5px 12px; }
+.mood-label { font-size: 1rem; letter-spacing: 0.01em; font-weight: 500; line-height: 1.15; }
+.card-title { font-size: 1.35rem; line-height: 1.05; letter-spacing: 0.01em; }
+.btn { font-size: 1.1rem; letter-spacing: 0.08em; }
+.tag { font-weight: 500; letter-spacing: 0.1em; font-size: 0.8rem; }
+.times dt { font-weight: 500; letter-spacing: 0.16em; }
+.times dd { font-size: 1.2rem; }
+.group summary, .extras-title, .list-title { letter-spacing: 0.08em; }
+.thanks { letter-spacing: 0.2em; font-size: 1.2rem; }
+.stamp { font-size: 1.05rem; }
+
+/* quieter shadows: a thin ink offset instead of a thick pink slab */
+.check { box-shadow: 3px 3px 0 var(--pink); }
+.card { box-shadow: 2px 2px 0 var(--pink); }
+.card:hover { transform: translateY(-1px); box-shadow: 3px 3px 0 var(--pink); }
+.btn-primary, .float-bar .btn, .rate-buttons .like { box-shadow: 2px 2px 0 var(--ink); }
+.mood[aria-pressed="true"] { box-shadow: none; border-width: 2px; }
+.search input:focus { box-shadow: 0 0 0 3px var(--pink); }
+
+/* less tilt, tidier notes */
+.tip { transform: none; }
+.intro .note { transform: rotate(5deg); }
+.connector span { transform: rotate(-2deg); }
+
+/* desktop: give the page a little more room to breathe */
+@media (min-width: 720px) {
+  .site-header, main, .site-footer { max-width: 600px; }
+  h1 { font-size: 3rem; }
+}
+
+/* the app moves focus to <main> on each step; don't draw a ring around the whole page */
+main:focus, main:focus-visible { outline: none; }
+
+/* highlighter stroke behind the script words — the same mark used in
+   the Antitrust Daily Briefing and Read Before You Sign */
+h1 em, h2 em {
+  background: linear-gradient(transparent 58%, var(--highlight) 58%, var(--highlight) 92%, transparent 92%);
+  padding: 0 0.14em;
+  margin: 0 -0.04em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* main title: Instrument Serif, the same title face as the briefing and
+   Read Before You Sign, sentence case, italic word on the highlighter */
+.intro h1 {
+  font-family: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  font-size: 3.3rem;
+}
+.intro h1 em {
+  font-family: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1em;
+  color: var(--ink);
+}
+@media (min-width: 720px) { .intro h1 { font-size: 4rem; } }

@@ -1,13 +1,21 @@
 /*
   girl dinner — offline helper ("service worker")
   ------------------------------------------------------
-  Saves a copy of the app on the phone the first time it opens,
-  so it still works with no internet connection.
+  Saves a copy of the app on the phone so it still works with no
+  internet connection.
 
-  After changing any app file, bump CACHE_NAME (v1 -> v2) so
-  phones pick up the new version.
+  How it stays up to date:
+  - App files (the page, styles, recipes, scripts) are fetched fresh
+    from the internet first, and the saved copy is only used offline.
+    So a change shows up on the next load, with no double-refresh.
+  - When saving files, it skips the browser's short-term cache
+    (cache: "reload"), so it never re-saves an old version.
+  - Fonts and other extras are saved and reused (they never change).
+
+  After changing any app file, bump CACHE_NAME (v9 -> v10) to clear
+  old saved copies.
 */
-const CACHE_NAME = "whatsfordinner-v8";
+const CACHE_NAME = "whatsfordinner-v9";
 const APP_FILES = [
   "./",
   "index.html",
@@ -20,9 +28,13 @@ const APP_FILES = [
   "icons/apple-touch-icon.png"
 ];
 
-// First visit: save the app files.
+// First visit (or new version): save fresh copies of the app files.
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache =>
+      cache.addAll(APP_FILES.map(url => new Request(url, { cache: "reload" })))
+    )
+  );
   self.skipWaiting();
 });
 
@@ -34,22 +46,39 @@ self.addEventListener("activate", event => {
   );
 });
 
-// Every request: use the saved copy if there is one, otherwise go online
-// (and save fonts and other extras for next time).
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
-  event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then(saved => {
-      if (saved) return saved;
-      return fetch(event.request).then(response => {
-        if (response.ok || response.type === "opaque") {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const sameSite = new URL(request.url).origin === self.location.origin;
+
+  if (sameSite) {
+    // App files: internet first (fresh), saved copy when offline.
+    event.respondWith(
+      fetch(request, { cache: "no-cache" }).then(response => {
+        if (response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
         }
         return response;
-      }).catch(() => {
-        // Offline and not saved: for page loads, show the app anyway.
-        if (event.request.mode === "navigate") return caches.match("index.html");
+      }).catch(() =>
+        caches.match(request, { ignoreSearch: true }).then(saved =>
+          saved || (request.mode === "navigate" ? caches.match("index.html") : undefined)
+        )
+      )
+    );
+    return;
+  }
+
+  // Fonts and other extras: saved copy first, otherwise go online and save it.
+  event.respondWith(
+    caches.match(request).then(saved => {
+      if (saved) return saved;
+      return fetch(request).then(response => {
+        if (response.ok || response.type === "opaque") {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
       });
     })
   );

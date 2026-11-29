@@ -7,7 +7,7 @@
   After changing any app file, bump CACHE_NAME (v1 -> v2) so
   phones pick up the new version.
 */
-const CACHE_NAME = "whatsfordinner-v7";
+const CACHE_NAME = "whatsfordinner-v8";
 const APP_FILES = [
   "./",
   "index.html",

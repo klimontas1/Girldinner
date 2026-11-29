@@ -1066,9 +1066,9 @@ h2 { font-size: 1.55rem; letter-spacing: 0.02em; }
 /* the app moves focus to <main> on each step; don't draw a ring around the whole page */
 main:focus, main:focus-visible { outline: none; }
 
-/* highlighter stroke behind the script words — the same mark used in
-   the Antitrust Daily Briefing and Read Before You Sign */
-h1 em, h2 em {
+/* highlighter stroke behind the one italic word in the main title — the
+   same mark used once in the Antitrust Daily Briefing and Read Before You Sign */
+.intro h1 em {
   background: linear-gradient(transparent 58%, var(--highlight) 58%, var(--highlight) 92%, transparent 92%);
   padding: 0 0.14em;
   margin: 0 -0.04em;
